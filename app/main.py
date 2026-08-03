@@ -16,11 +16,14 @@ from .schemas import CompanyBase, CompanyOut, ReportCreate, ReportOut, ReportUpd
 
 BASE_DIR = Path(__file__).resolve().parent
 
-Base.metadata.create_all(bind=engine)
-
 app = FastAPI(title="조경마루 생산·판매 신고 API", version="1.0.0")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+
+@app.on_event("startup")
+def startup_database():
+    Base.metadata.create_all(bind=engine)
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
