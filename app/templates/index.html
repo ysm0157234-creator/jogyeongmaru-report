@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>조경마루 생산·판매 신고</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">JM</div>
+      <div><strong>조경마루 AI</strong><small>생산·판매 신고</small></div>
+    </div>
+    <nav>
+      <button class="nav active" data-page="dashboard">대시보드</button>
+      <button class="nav" data-page="form">신고 등록</button>
+      <button class="nav" data-page="list">신고 내역</button>
+      <button class="nav" data-page="company">회사 정보</button>
+    </nav>
+    <div class="version">v1.0 Server</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p>JOGYEONGMARU REPORT SYSTEM</p>
+        <h1 id="pageTitle">대시보드</h1>
+      </div>
+      <button class="btn primary" id="quickAdd">+ 신고 등록</button>
+    </header>
+
+    <section class="page active" id="dashboard">
+      <div class="notice">
+        현재는 생산·판매 신고 자료 관리 기능까지 구현된 1차 버전입니다.
+        실제 국립종자원·산림청 자동 제출은 다음 단계에서 연결합니다.
+      </div>
+
+      <div class="stats">
+        <article><span>전체 신고</span><strong id="statTotal">0</strong></article>
+        <article><span>작성 중</span><strong id="statDraft">0</strong></article>
+        <article><span>전송 대기</span><strong id="statPending">0</strong></article>
+        <article><span>완료</span><strong id="statDone">0</strong></article>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>최근 신고</h2><p>최근 등록된 신고 5건</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>신고일</th><th>기관</th><th>구분</th><th>품목 / 품종</th><th>수량</th><th>상태</th></tr></thead>
+            <tbody id="recentRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="form">
+      <div class="panel">
+        <div class="panel-head"><div><h2 id="formTitle">신고 등록</h2><p>필수 항목을 입력하세요.</p></div></div>
+        <form id="reportForm">
+          <input type="hidden" id="reportId">
+          <div class="grid">
+            <label>신고 기관<select id="agency"><option>국립종자원</option><option>산림청</option></select></label>
+            <label>신고 구분<select id="reportType"><option>생산 신고</option><option>판매 신고</option></select></label>
+            <label>신고일<input type="date" id="reportDate" required></label>
+            <label>품목명<input id="itemName" required placeholder="예: 배롱나무"></label>
+            <label>품종명<input id="varietyName" required placeholder="예: 자엽배롱 레드"></label>
+            <label>수량<input type="number" min="1" id="quantity" required></label>
+            <label>단위<select id="unit"><option>주</option><option>본</option><option>개</option><option>kg</option><option>봉</option></select></label>
+            <label>생산지 / 보관지<input id="location"></label>
+            <label>로트번호<input id="lotNo"></label>
+            <label>판매처 / 거래처<input id="customer"></label>
+            <label>담당자<input id="manager"></label>
+            <label>처리 상태<select id="status"><option>작성 중</option><option>전송 대기</option><option>완료</option></select></label>
+            <label class="full">비고<textarea id="memo" rows="4"></textarea></label>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn light" id="resetForm">초기화</button>
+            <button class="btn primary">저장</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="page" id="list">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>신고 내역</h2><p id="listCount">총 0건</p></div>
+          <a class="btn light" href="/api/reports.csv">CSV 다운로드</a>
+        </div>
+        <div class="filters">
+          <input id="search" placeholder="품목, 품종, 거래처, 로트번호 검색">
+          <select id="filterAgency"><option value="">전체 기관</option><option>국립종자원</option><option>산림청</option></select>
+          <select id="filterType"><option value="">전체 구분</option><option>생산 신고</option><option>판매 신고</option></select>
+          <select id="filterStatus"><option value="">전체 상태</option><option>작성 중</option><option>전송 대기</option><option>완료</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>신고일</th><th>기관</th><th>구분</th><th>품목</th><th>품종</th><th>수량</th><th>거래처</th><th>상태</th><th>관리</th></tr></thead>
+            <tbody id="reportRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="company">
+      <div class="panel">
+        <div class="panel-head"><div><h2>회사 정보</h2><p>신고서 공통 기본정보</p></div></div>
+        <form id="companyForm">
+          <div class="grid two">
+            <label>회사명<input id="companyName"></label>
+            <label>사업자등록번호<input id="businessNo"></label>
+            <label>대표자<input id="ceoName"></label>
+            <label>연락처<input id="phone"></label>
+            <label class="full">사업장 주소<input id="address"></label>
+          </div>
+          <div class="actions"><button class="btn primary">회사정보 저장</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
